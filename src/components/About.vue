@@ -82,13 +82,13 @@ const toolGroups = [
   {
     title: "Extractors & data tooling",
     tools: [
+      { name: "Lawnotation parser", href: "https://github.com/MaastrichtU-BISS/lawnotation-parser", text: "Preprocesses LLM-generated annotations to make them Lawnotation-ready." },
       { name: "CJEU extractor", href: "https://pypi.org/project/cellar-extractor/", text: "Extracts case law of the Court of Justice of the European Union (CELLAR / EUR-Lex)." },
       { name: "ECHR extractor", href: "https://pypi.org/project/echr-extractor/", text: "Extracts case law of the European Court of Human Rights." },
       { name: "Rechtspraak extractor", href: "https://pypi.org/project/rechtspraak-extractor/", text: "Extracts case law of the Netherlands." },
       { name: "CELEX articles extractor", href: "https://github.com/MaastrichtU-BISS/celex-articles-extractor", text: "Scrapes EUR-Lex and segments CELEX documents into articles." },
       { name: "Hof van Friesland", href: "https://github.com/MaastrichtU-BISS/Hof_van_Friesland", text: "Segments transcribed case datasets of the Court of Friesland into individual cases." },
       { name: "Link extractor", href: "https://github.com/MaastrichtU-BISS/linkextractor", text: "Scans text for legal citations (ECLI references), used in the Case Law Explorer pipeline." },
-      { name: "Lawnotation parser", href: "https://github.com/MaastrichtU-BISS/lawnotation-parser", text: "Preprocesses LLM-generated annotations to make them lawnotation-ready." },
     ],
   },
 ];
