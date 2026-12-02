@@ -33,8 +33,8 @@
 const people = [
   {
     name: "Prof. Floris Bex",
-    href: "https://www.tilburguniversity.edu/staff/f-j-bex",
-    institution: "Utrecht University / Tilburg University",
+    href: "https://www.uu.nl/staff/FJBex",
+    institution: "Utrecht University",
   },
   {
     name: "Dr. Balázs Bodó",
@@ -48,8 +48,8 @@ const people = [
   },
   {
     name: "Robert van Doesburg",
-    href: "https://www.uva.nl/profiel/d/o/r.vandoesburg/r.vandoesburg.html",
-    institution: "University of Amsterdam / TNO",
+    href: "https://www.tno.nl/en/about-tno/our-people/robert-doesburg/",
+    institution: "TNO",
   },
   {
     name: "Prof. Tom van Engers",
