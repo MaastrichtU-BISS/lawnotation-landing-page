@@ -3,21 +3,21 @@
 
   <main>
     <Title @home="setActiveTabTo('home')" />
-    <Workflow @workflow="setActiveTabTo('workflow')" />
-    <AgreementLab />
-    <Team id="team" @team="setActiveTabTo('team')" />
+    <Notes @home="setActiveTabTo('notes')" />
+    <Intro  @data="setActiveTabTo('about')" />
+    <Team @team="setActiveTabTo('team')" />
   </main>
   
-  <Footer @contact="setActiveTabTo('contact')" />
+  <Footer @partnersAndContact="setActiveTabTo('partners&contact')" />
 </template>
 
 <script setup lang="ts">
 import Team from "./components/Team.vue";
 import Header from "./components/Header.vue";
-import Workflow from "./components/Workflow.vue";
+import Notes from "./components/Notes.vue";
+import Intro from "./components/Intro.vue";
 import Footer from "./components/Footer.vue";
 import Title from "./components/Title.vue";
-import AgreementLab from "./components/AgreementLab.vue";
 
 import { ref } from "vue";
 const activeTab = ref("home");
@@ -26,13 +26,3 @@ function setActiveTabTo(tabName: string) {
   activeTab.value = tabName;
 }
 </script>
-
-<style>
-:root {
-  --color-surface: #ffffff;
-  --color-ink: #1a1a1a;
-  --color-border: #d1d5db;
-  --color-accent: #0d5984;
-  --color-on-accent: #ffffff;
-}
-</style>
