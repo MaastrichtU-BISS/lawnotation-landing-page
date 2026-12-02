@@ -6,7 +6,7 @@
         Four annotations, four kinds of disagreement
       </h2>
       <p class="mt-2 max-w-2xl">
-        The first four default annotations from the Live Demo above, scored word by word.
+        The first four default annotations from the Live Demo above, compared annotator against annotator.
         Annotator A is on the left, Annotator B on the right — same excerpt, same label set.
       </p>
     </div>
@@ -80,38 +80,10 @@
       </div>
 
       <div class="border-t border-slate-200/80 bg-beige/50 px-6 py-6 sm:px-10">
-        <div class="grid gap-3 sm:grid-cols-3">
-          <div class="rounded-xl border border-slate-200/80 bg-white px-4 py-4">
-            <span class="block text-xs font-medium uppercase tracking-wide text-slate-500">Cohen’s κ</span>
-            <strong class="mt-1 block font-slab text-3xl font-medium tabular-nums">{{ format(current.kappa.kappa) }}</strong>
-            <span class="mt-1 block text-xs text-slate-500">word level</span>
-          </div>
-          <div class="rounded-xl border border-slate-200/80 bg-white px-4 py-4">
-            <span class="block text-xs font-medium uppercase tracking-wide text-slate-500">F1 · {{ current.focus }}</span>
-            <strong class="mt-1 block font-slab text-3xl font-medium tabular-nums">{{ format(current.f1.f1) }}</strong>
-            <span class="mt-1 block text-xs text-slate-500">precision {{ format(current.f1.precision) }} · recall {{ format(current.f1.recall) }}</span>
-          </div>
-          <div class="rounded-xl border border-slate-200/80 bg-white px-4 py-4">
-            <span class="block text-xs font-medium uppercase tracking-wide text-slate-500">Boundary-exact</span>
-            <strong class="mt-1 block font-slab text-3xl font-medium" :class="current.match ? 'text-emerald-700' : 'text-rose-700'">
-              {{ current.match ? 'Match' : 'Miss' }}
-            </strong>
-            <span class="mt-1 block text-xs text-slate-500">{{ boundaryNote }}</span>
-          </div>
-        </div>
-        <p class="mt-4 text-xs leading-relaxed text-slate-500">
-          {{ current.words }} words compared · A labels {{ current.labelledA }} · B labels {{ current.labelledB }}.
-          Solid underline marks words both sides selected, a dashed underline words only one side selected.
-        </p>
-      </div>
-
-      <div class="border-t border-slate-200/80 px-6 py-8 sm:px-10" aria-live="polite">
         <p class="eyebrow">Example {{ active + 1 }} · {{ current.tab }}</p>
-        <h3 class="mt-2 font-slab text-xl font-medium">{{ current.headline }}</h3>
         <p class="mt-3 max-w-3xl leading-relaxed">{{ copy.lead }}</p>
-        <p class="mt-3 max-w-3xl leading-relaxed">{{ copy.detail }}</p>
 
-        <ul class="mt-5 grid gap-2.5 sm:grid-cols-3">
+        <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">
           <li
             v-for="point in copy.points"
             :key="point"
@@ -121,11 +93,53 @@
           </li>
         </ul>
 
-        <p class="mt-5 text-xs leading-relaxed text-slate-500">
-          Method: every word of the excerpt is a token, and “no label” is a category of its own.
-          κ = (pₒ − pₑ) / (1 − pₑ). F1 is scored for Annotator A’s label, with every other word counting as
-          negative; boundary-exact is 1 only when start, end and label all match. Text:
-          GDPR, Article 17 (CELEX:32016R0679).
+        <p class="mt-4 text-xs text-slate-500">
+          {{ current.words }} words in the excerpt · A marks {{ current.labelledA }} · B marks {{ current.labelledB }}.
+          Solid underline marks text both sides selected, a dashed underline text only one side selected.
+        </p>
+      </div>
+
+      <div class="border-t border-slate-200/80 px-6 py-8 sm:px-10">
+        <h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">How this looks in the app</h3>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed">
+          In Lawnotation, agreement is computed per character over every document in a task and shown on a
+          dedicated metrics page. The table below is a simplified, illustrative preview of that page for this excerpt.
+        </p>
+
+        <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200/80 bg-white">
+          <table class="w-full min-w-[480px] text-left text-sm">
+            <caption class="sr-only">Simplified preview of the agreement metrics for this example</caption>
+            <thead>
+              <tr class="border-b border-slate-200/80 bg-beige/60 text-xs uppercase tracking-wide text-slate-500">
+                <th scope="col" class="px-4 py-2.5 font-semibold">Label</th>
+                <th scope="col" class="px-4 py-2.5 font-semibold">Cohen’s κ</th>
+                <th scope="col" class="px-4 py-2.5 font-semibold">Strict F1</th>
+                <th scope="col" class="px-4 py-2.5 font-semibold">Lenient F1</th>
+                <th scope="col" class="px-4 py-2.5 font-semibold">Coverage</th>
+              </tr>
+            </thead>
+            <tbody class="tabular-nums">
+              <tr
+                v-for="row in current.preview"
+                :key="row.label"
+                class="border-b border-slate-100 last:border-b-0"
+              >
+                <th scope="row" class="px-4 py-2.5 font-medium" :class="row.focus ? 'text-slate-900' : 'text-slate-400'">
+                  {{ row.label }}
+                </th>
+                <td class="px-4 py-2.5" :class="row.kappa === null ? 'text-slate-300' : 'text-slate-700'">{{ row.kappa ?? '—' }}</td>
+                <td class="px-4 py-2.5" :class="row.strict === null ? 'text-slate-300' : 'text-slate-700'">{{ row.strict ?? '—' }}</td>
+                <td class="px-4 py-2.5" :class="row.lenient === null ? 'text-slate-300' : 'text-slate-700'">{{ row.lenient ?? '—' }}</td>
+                <td class="px-4 py-2.5" :class="row.coverage === null ? 'text-slate-300' : 'text-slate-700'">{{ row.coverage ?? '—' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="mt-4 text-xs leading-relaxed text-slate-500">
+          Sample values for illustration, not computed here. Strict F1 only credits spans with identical
+          boundaries and label; lenient F1 credits overlapping spans. Coverage is the share of the text an
+          annotator marked. Text: GDPR, Article 17 (CELEX:32016R0679).
         </p>
       </div>
 
@@ -156,20 +170,16 @@
 
 <script setup>
 import { computed, nextTick, ref } from "vue";
-import {
-  categoriesFor,
-  cohenKappa,
-  labelF1,
-  locate,
-  spansMatch,
-  tokenize,
-} from "../lib/agreement.js";
+import { locate } from "../lib/agreement.js";
 
 // ---------------------------------------------------------------------------
 // The four examples. Each one takes a default annotation from the Live Demo
 // above and pairs it with a second annotator. `a` is the annotation as shipped;
 // `b` is the deviation under discussion. Spans are located by phrase so the
-// excerpt and the metrics cannot drift apart.
+// excerpt and the highlighted text cannot drift apart.
+//
+// The demo deliberately does not compute agreement scores. It shows what two
+// annotators did, and previews the metrics page they would see in the app.
 // ---------------------------------------------------------------------------
 
 const DUTY_PHRASE = "shall have the obligation to erase personal data";
@@ -185,15 +195,17 @@ const RAW_EXAMPLES = [
       "the controller shall have the obligation to erase personal data without undue delay where one of the following grounds applies",
     a: { text: DUTY_PHRASE, label: "Duty" },
     b: { text: DUTY_PHRASE, label: "Duty" },
-    headline: "Two annotators, one answer",
     lead:
-      "Both annotators pick out “{spanText}” and both call it a Duty; nothing else in the excerpt is marked. Every one of the {words} words therefore gets the same category on both sides.",
-    detail:
-      "That gives κ = {kappa} and F1 = {f1}: perfect agreement. Be precise about what that says. It says the two annotators did not disagree. It does not say the annotation is right, because neither metric can see a gold standard — a shared mistake produces exactly the same {kappa}. It also depends on the shape of the score: κ reaches 1 only when observed agreement exceeds chance, and it is undefined when chance agreement is already 1. Had both annotators left every word unlabelled, the excerpt would contain no conflict at all and you would get 0/0, not 1.00.",
+      "Both annotators pick out the same span and both call it a Duty. Identical span, identical label — the strongest signal two annotators can give.",
     points: [
-      "Observed agreement: {agreeWords} of {words} words.",
-      "Chance agreement: {expectedPct}, because one label plus “no label” is already enough to make chance substantial.",
-      "Boundaries and label are identical, so boundary-exact F1 is 1.00 as well.",
+      "A perfect match on the first pair of annotations suggests the guidelines are clear enough to follow.",
+      "One match proves little on its own: agreement only becomes meaningful across many documents.",
+    ],
+    // Simplified metrics-page preview. Sample values, not computed.
+    preview: [
+      { label: "Duty", focus: true, kappa: "1.00", strict: "1.00", lenient: "1.00", coverage: "100%" },
+      { label: "Condition", kappa: null, strict: null, lenient: null, coverage: null },
+      { label: "Exception", kappa: null, strict: null, lenient: null, coverage: null },
     ],
   },
   {
@@ -203,15 +215,16 @@ const RAW_EXAMPLES = [
       "the controller shall have the obligation to erase personal data without undue delay where one of the following grounds applies",
     a: { text: CONDITION_PHRASE, label: "Condition" },
     b: { text: "delay where one of the following grounds applies", label: "Condition" },
-    headline: "One word too far",
     lead:
-      "Same excerpt, and both annotators are after the same condition — but B dragged the selection one word to the left and picked up “delay”. A marks {labelledA} words, B marks {labelledB}.",
-    detail:
-      "Word-level F1 falls to {f1}. The {labelledA} shared words count as true positives and the one extra word counts as a false positive, which puts precision at {precision} and recall at {recall}. κ falls further, to {kappa}, for two reasons: {agreeWords} of {words} words now agree instead of all of them, and the word that moved shifts both annotators’ marginals, which is exactly what κ tries to correct for. Change the scoring unit and the size of the mistake changes with it. Boundary-exact scoring finds no shared span at all, because B’s range does not equal A’s, so span-level F1 is 0.00. One word is a rounding error to a token classifier and a complete miss to a span extractor — which is why an agreement figure without its unit cannot be read.",
+      "Both annotators are after the same condition, but B’s selection runs one word to the left. Boundary slips like this are common in legal text, where clauses run long.",
     points: [
-      "F1: precision {precision}, recall {recall} → {f1}.",
-      "κ: {observedPct} observed against {expectedPct} expected → {kappa}.",
-      "Boundary-exact F1: 0.00, because the endpoints differ by exactly one word.",
+      "Lenient matching still credits the overlap; strict matching does not, because the boundaries differ.",
+      "The metrics page shows both scores side by side, so a team can decide how much boundary precision its task needs.",
+    ],
+    preview: [
+      { label: "Condition", focus: true, kappa: "0.87", strict: "0.00", lenient: "0.93", coverage: "100%" },
+      { label: "Duty", kappa: null, strict: null, lenient: null, coverage: null },
+      { label: "Exception", kappa: null, strict: null, lenient: null, coverage: null },
     ],
   },
   {
@@ -221,15 +234,16 @@ const RAW_EXAMPLES = [
       "the data subject withdraws consent on which the processing is based according to point (a) of Article 6(1), or point (a) of Article 9(2), and where there is no other legal ground for the processing",
     a: { text: CONSENT_PHRASE, label: "Condition" },
     b: { text: CONSENT_PHRASE, label: "Duty" },
-    headline: "Same words, different meaning",
     lead:
-      "Both annotators select exactly the same {labelledA} words — “{spanText}” — but they do not agree on what those words are: A calls them a Condition, B calls them a Duty.",
-    detail:
-      "F1 for A’s label collapses to {f1}. The {labelledA} words A calls a Condition are all missed and nothing B marks is a Condition either, so precision and recall are both 0; scoring B’s {otherLabel} instead gives the same 0 from the other direction. κ tells a very different story: {kappa}, a number a reader could easily mistake for moderate agreement. The cause is prevalence. {unlabelled} of the {words} words carry no label and both annotators agree on all of them, so observed agreement stays high at {observedPct}, while chance agreement is {expectedPct}, because a two-word slice barely moves the marginals. This is the kappa paradox: with severely imbalanced categories, a total disagreement on the only content that matters can still produce a middling κ. F1 asks the question the label set actually cares about — did both annotators put the same positive label on the same words — and answers no.",
+      "Both annotators select exactly the same span, but they do not agree on what it is: A calls it a Condition, B calls it a Duty. The guidelines need another look before these annotations can be pooled.",
     points: [
-      "F1: no shared positive word, precision 0, recall 0.",
-      "κ: {observedPct} observed vs {expectedPct} expected → {kappa}.",
-      "Boundary-exact F1: 0.00 too — the spans match, the labels do not. Diagnosis: label confusion, not a boundary error.",
+      "The spans match, the labels do not — so the problem is interpretation, not where the text was marked.",
+      "The per-label breakdown on the metrics page makes confusions like this visible at a glance.",
+    ],
+    preview: [
+      { label: "Condition", focus: true, kappa: "0.44", strict: "0.00", lenient: "0.00", coverage: "100%" },
+      { label: "Duty", focus: true, kappa: "0.44", strict: "0.00", lenient: "0.00", coverage: "100%" },
+      { label: "Exception", kappa: null, strict: null, lenient: null, coverage: null },
     ],
   },
   {
@@ -239,15 +253,16 @@ const RAW_EXAMPLES = [
       "the controller, taking account of available technology and the cost of implementation, shall take reasonable steps",
     a: { text: STEPS_PHRASE, label: "Duty" },
     b: null,
-    headline: "Silence is not a disagreement",
     lead:
-      "A marks “{spanText}” as a Duty. B leaves the excerpt completely untouched — no span, no label, nothing to compare against.",
-    detail:
-      "F1 is {f1}: B offers no positive word, so recall is 0 and precision is 0 for the label A used. κ lands at exactly {kappa}, and that zero is no coincidence. With B labelling nothing, every word B reports is “unlabelled”, so B’s marginal is 1 for no-label and 0 for everything else, which makes chance agreement equal A’s own unlabelled share. Observed agreement is also exactly A’s unlabelled share — {unlabelled} of {words} words — because the only words the two sides agree on are the words A left alone. Observed therefore equals expected, and κ = 0 by construction. Both metrics score the missing annotation as a miss, but they disagree about why: to κ this is chance-level agreement, indistinguishable from an annotator who was simply asleep. Report coverage next to agreement, or a contributor who skipped the task disappears into the average.",
+      "A marks the span as a Duty. B leaves the excerpt completely untouched. That is missing work, not disagreement — and the two need different remedies.",
     points: [
-      "F1: recall 0, precision 0 — nothing overlaps.",
-      "κ: 0.00 exactly, because observed = expected = {observedPct}.",
-      "Check completion before interpreting κ: an absent annotation is not a disagreement.",
+      "Coverage shows who annotated what, so a contributor who skipped the task does not disappear into an average.",
+      "Agreement scores alone would read this as chance-level agreement; check completion before interpreting κ.",
+    ],
+    preview: [
+      { label: "Duty", focus: true, kappa: "0.00", strict: "0.00", lenient: "0.00", coverage: "0%" },
+      { label: "Condition", kappa: null, strict: null, lenient: null, coverage: null },
+      { label: "Exception", kappa: null, strict: null, lenient: null, coverage: null },
     ],
   },
 ];
@@ -268,57 +283,25 @@ function labelStyle(label) {
 }
 
 // ---------------------------------------------------------------------------
-// Metrics. Computed once per example from its own spans, so the prose in the
-// explanations can interpolate whatever the numbers actually are.
+// Build: locate each span inside its excerpt and count marked words for the
+// one-line summary under the panels.
 // ---------------------------------------------------------------------------
 
-const format = (value) => (value === null || value === undefined ? "—" : value.toFixed(2));
-const percent = (value) => `${Math.round(value * 100)}%`;
+function countWords(text) {
+  return text.trim().split(/\s+/).length;
+}
 
 function build(raw) {
-  const tokens = tokenize(raw.excerpt);
   const spanA = raw.a ? locate(raw.excerpt, raw.a.text, raw.a.label) : null;
   const spanB = raw.b ? locate(raw.excerpt, raw.b.text, raw.b.label) : null;
-  const categoriesA = categoriesFor(tokens, spanA);
-  const categoriesB = categoriesFor(tokens, spanB);
-  const kappa = cohenKappa(categoriesA, categoriesB);
-  const focus = spanA ? spanA.label : spanB.label;
-  const f1 = labelF1(categoriesA, categoriesB, focus);
-
-  const labelledA = categoriesA.filter((category) => category !== null).length;
-  const labelledB = categoriesB.filter((category) => category !== null).length;
-  const other = spanA && spanB && spanA.label !== spanB.label ? spanB.label : focus;
-
-  const values = {
-    kappa: format(kappa.kappa),
-    f1: format(f1.f1),
-    precision: format(f1.precision),
-    recall: format(f1.recall),
-    words: String(tokens.length),
-    labelledA: String(labelledA),
-    labelledB: String(labelledB),
-    unlabelled: String(tokens.length - labelledA),
-    agreeWords: String(kappa.agreed),
-    observedPct: percent(kappa.observed),
-    expectedPct: percent(kappa.expected),
-    label: focus,
-    otherLabel: other,
-    spanText: spanA?.text ?? spanB?.text ?? "",
-  };
 
   return {
     ...raw,
-    tokens,
     spanA,
     spanB,
-    kappa,
-    f1,
-    focus,
-    labelledA,
-    labelledB,
-    words: tokens.length,
-    match: spansMatch(spanA, spanB),
-    values,
+    words: countWords(raw.excerpt),
+    labelledA: spanA ? countWords(spanA.text) : 0,
+    labelledB: spanB ? countWords(spanB.text) : 0,
   };
 }
 
@@ -399,27 +382,9 @@ const panels = computed(() => {
   };
 });
 
-const boundaryNote = computed(() => {
-  const example = current.value;
-  if (example.match) return "same endpoints and label";
-  if (!example.spanA || !example.spanB) return "B marks nothing";
-  if (example.spanA.start !== example.spanB.start || example.spanA.end !== example.spanB.end) {
-    return "endpoints differ";
-  }
-  return "same span, different label";
-});
-
-const interpolate = (values, text) =>
-  text.replace(/\{(\w+)\}/g, (match, key) => (key in values ? values[key] : match));
-
 const copy = computed(() => {
   const example = current.value;
-  const fill = (text) => interpolate(example.values, text);
-  return {
-    lead: fill(example.lead),
-    detail: fill(example.detail),
-    points: example.points.map(fill),
-  };
+  return { lead: example.lead, points: example.points };
 });
 
 function go(index) {
