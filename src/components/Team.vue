@@ -2,7 +2,24 @@
   <section id="team" class="wrap py-20 lg:py-28" aria-labelledby="team-title">
     <div class="max-w-2xl">
       <h2 id="team-title" class="section-title">The team</h2>
-      <p class="mt-3">Developers and researchers from BISS and the Law and Tech Lab, both part of Maastricht University.</p>
+      <p class="mt-3">
+        Developers and researchers from
+        <a
+          class="underline decoration-primary/30 underline-offset-4 transition hover:text-primary hover:decoration-primary"
+          href="https://www.biss-institute.com/"
+          target="_blank"
+          rel="noopener"
+          >BISS</a
+        >
+        and the
+        <a
+          class="underline decoration-primary/30 underline-offset-4 transition hover:text-primary hover:decoration-primary"
+          href="https://www.maastrichtuniversity.nl/about-um/faculties/law/research/law-and-tech-lab"
+          target="_blank"
+          rel="noopener"
+          >Law and Tech Lab</a
+        >, both part of Maastricht University.
+      </p>
     </div>
 
     <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
