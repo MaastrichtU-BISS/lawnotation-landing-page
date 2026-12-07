@@ -97,13 +97,31 @@ test.describe("Annotator demo", () => {
   });
 });
 
-test.describe("Annotator demo on mobile", () => {
-  test.use({ viewport: { width: 390, height: 844 } });
+// The demo needs a 900px-wide frame plus the page gutter, so it is only
+// rendered from 964px up. Below that it must stay entirely hidden rather than
+// being clipped by its horizontal scroller.
+for (const width of [390, 667, 768, 963]) {
+  test.describe(`Annotator demo below the 964px threshold (${width}px)`, () => {
+    test.use({ viewport: { width, height: 900 } });
 
-  test("is hidden on small screens", async ({ page }) => {
+    test("is hidden", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.getByRole("button", { name: "Reset demo" })).toBeHidden();
+      await expect(page.getByRole("region", { name: "Interactive annotation demo" })).toBeHidden();
+    });
+  });
+}
+
+test.describe("Annotator demo at the 964px threshold", () => {
+  test.use({ viewport: { width: 964, height: 900 } });
+
+  test("is shown and fits without horizontal overflow", async ({ page }) => {
     await page.goto("/");
     const demo = new AnnotatorDemo(page);
-    await expect(demo.resetButton).toBeHidden();
-    await expect(demo.root).toBeHidden();
+    await expect(demo.resetButton).toBeVisible();
+    await expect(demo.documentText).toBeVisible();
+
+    const overflow = await demo.root.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 });

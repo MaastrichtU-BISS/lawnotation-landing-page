@@ -29,7 +29,10 @@
       </li>
     </ol>
 
-    <div class="mt-12 hidden sm:block" v-reveal="{ delay: 240 }">
+    <!-- The annotator packs a 220px sidebar + text column + 320px inspector and
+         declares a 900px minimum width, so it only fits without horizontal
+         clipping once the viewport clears ~964px. Below that we hide it. -->
+    <div class="mt-12 hidden min-[964px]:block" v-reveal="{ delay: 240 }">
       <AnnotatorDemo />
     </div>
 
