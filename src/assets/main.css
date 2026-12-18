@@ -78,4 +78,10 @@
   .reveal.is-visible {
     @apply translate-y-0 opacity-100;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      @apply translate-y-0 opacity-100;
+    }
+  }
 }

@@ -45,6 +45,14 @@
           Our code
         </a>
       </div>
+
+      <div class="mt-10 animate-fade-up sm:mt-12 [animation-delay:320ms]">
+        <WorkflowShowcase />
+      </div>
     </div>
   </section>
 </template>
+
+<script setup>
+import WorkflowShowcase from "./WorkflowShowcase.vue";
+</script>
