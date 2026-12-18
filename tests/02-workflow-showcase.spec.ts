@@ -85,4 +85,24 @@ test.describe("Workflow showcase animation", () => {
       expect(overflow).toBeLessThanOrEqual(1);
     }
   });
+
+  test("keeps a constant height across all captions on mobile and compact desktop", async ({ page }) => {
+    for (const width of [360, 390, 1024]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("/");
+
+      const region = page.getByRole("region", { name: "Lawnotation workflow animation" });
+      await expect(region).toBeVisible();
+
+      const heights: number[] = [];
+      for (const label of ["Upload", "Assign", "Annotate", "Compare", "Publish"]) {
+        await region.getByRole("button", { name: label }).click();
+        const box = await region.boundingBox();
+        expect(box).not.toBeNull();
+        heights.push(box!.height);
+      }
+
+      expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(0.5);
+    }
+  });
 });

@@ -48,11 +48,20 @@
           </svg>
         </button>
 
-        <div class="flex min-w-0 flex-1 items-center" :class="compact ? 'min-h-[2.4rem]' : 'min-h-[2.75rem] sm:min-h-[1.75rem]'">
+        <div class="grid min-w-0 flex-1 items-center">
+          <span
+            v-for="scene in scenes"
+            :key="`sizer-${scene.id}`"
+            class="pointer-events-none invisible col-start-1 row-start-1 select-none font-medium leading-snug"
+            :class="compact ? 'text-xs sm:text-[13px]' : 'text-sm sm:text-[15px]'"
+            aria-hidden="true"
+          >
+            {{ scene.caption }}
+          </span>
           <Transition name="showcase-caption" mode="out-in">
             <p
               :key="activeScene.id"
-              class="font-medium leading-snug text-slate-100"
+              class="col-start-1 row-start-1 font-medium leading-snug text-slate-100"
               :class="compact ? 'text-xs sm:text-[13px]' : 'text-sm sm:text-[15px]'"
               data-testid="showcase-caption"
             >
