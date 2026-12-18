@@ -75,8 +75,10 @@ export class AnnotatorDemo {
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const index = node.textContent?.indexOf(target) ?? -1;
         if (index === -1) continue;
-        // "instant": the site sets scroll-behavior: smooth, which would move the text mid-drag.
-        node.parentElement?.scrollIntoView({ block: "center", behavior: "instant" });
+        // Scroll the annotator frame (not the taller .document__text inside it) into view
+        // so the phrase is not pushed underneath the kit's sticky header bar.
+        const frame = el.closest(".annotator-frame") ?? node.parentElement;
+        frame?.scrollIntoView({ block: "center", behavior: "instant" });
         const range = document.createRange();
         range.setStart(node, index);
         range.setEnd(node, index + target.length);

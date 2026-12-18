@@ -32,8 +32,14 @@
     <!-- The annotator packs a 220px sidebar + text column + 320px inspector and
          declares a 900px minimum width, so it only fits without horizontal
          clipping once the viewport clears ~964px. Below that we hide it. -->
-    <div class="mt-12 hidden min-[964px]:block" v-reveal="{ delay: 240 }">
+    <div class="mt-12 hidden min-[964px]:block" v-reveal>
       <AnnotatorDemo />
+    </div>
+
+    <!-- On viewports below lg where the hero cannot place the workflow animation
+         beside the title, render it below the How it works section instead. -->
+    <div class="mt-12 lg:hidden">
+      <WorkflowShowcase />
     </div>
 
     <!-- AgreementLab and AgreementComparison demos are temporarily hidden.
@@ -43,6 +49,7 @@
 
 <script setup>
 import { defineAsyncComponent } from "vue";
+import WorkflowShowcase from "./WorkflowShowcase.vue";
 
 // The annotator demo pulls in the legal-annotation-kit bundle (~60 kB), so it
 // is loaded on demand and only blocks its own slot with a skeleton.
