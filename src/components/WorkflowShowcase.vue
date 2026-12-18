@@ -1,7 +1,7 @@
 <template>
   <div
     ref="rootRef"
-    class="overflow-hidden rounded-2xl border border-slate-200/90 bg-[#0B1526] shadow-card"
+    class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-card"
     role="region"
     aria-label="Lawnotation workflow animation"
   >
@@ -10,13 +10,13 @@
     </div>
 
     <div
-      class="border-t border-white/10 bg-[#0E1B31]"
+      class="border-t border-slate-200/80 bg-slate-50/85"
       :class="compact ? 'px-3.5 py-3 sm:px-4 sm:py-3.5' : 'px-4 py-3.5 sm:px-6 sm:py-4'"
     >
       <div class="flex items-center gap-3">
         <button
           type="button"
-          class="inline-flex shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:border-white/30 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1B31]"
+          class="inline-flex shrink-0 items-center justify-center rounded-full border border-slate-300/90 bg-white text-ink shadow-sm transition hover:border-primary/40 hover:bg-secondary-light/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50"
           :class="compact ? 'h-8 w-8' : 'h-9 w-9'"
           :aria-label="isPlaying ? 'Pause workflow animation' : 'Play workflow animation'"
           :aria-pressed="isPlaying"
@@ -61,7 +61,7 @@
           <Transition name="showcase-caption" mode="out-in">
             <p
               :key="activeScene.id"
-              class="col-start-1 row-start-1 font-medium leading-snug text-slate-100"
+              class="col-start-1 row-start-1 font-medium leading-snug text-ink"
               :class="compact ? 'text-xs sm:text-[13px]' : 'text-sm sm:text-[15px]'"
               data-testid="showcase-caption"
             >
@@ -88,21 +88,21 @@
           v-for="(scene, index) in scenes"
           :key="scene.id"
           type="button"
-          class="group rounded-md px-0.5 py-1 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1B31]"
+          class="group rounded-md px-0.5 py-1 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50"
           :aria-current="index === activeIndex ? 'step' : undefined"
           @click="selectScene(scene)"
         >
-          <span class="block h-1 w-full overflow-hidden rounded-full bg-white/15">
+          <span class="block h-1 w-full overflow-hidden rounded-full bg-slate-200/90">
             <span
               :ref="(el) => setBarRef(el, index)"
-              class="block h-full w-full origin-left rounded-full transition-colors group-hover:bg-[#5ee0a0]"
-              :class="index === activeIndex ? 'bg-[#5ee0a0]' : 'bg-[#6cb8ff]'"
+              class="block h-full w-full origin-left rounded-full transition-colors group-hover:bg-primary"
+              :class="index === activeIndex ? 'bg-primary' : 'bg-secondary-dark'"
               style="transform: scaleX(0)"
             ></span>
           </span>
           <span
             class="mt-1.5 block truncate text-[11px] font-medium transition-colors sm:text-xs"
-            :class="index === activeIndex ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'"
+            :class="index === activeIndex ? 'font-semibold text-ink' : 'text-slate-500 group-hover:text-ink'"
           >
             {{ scene.label }}
           </span>
@@ -295,9 +295,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .showcase-stage {
   background: radial-gradient(
-    ellipse 80% 70% at 50% 42%,
-    rgba(13, 89, 132, 0.28),
-    rgba(11, 21, 38, 0) 72%
+    ellipse 85% 75% at 50% 42%,
+    rgba(233, 240, 244, 0.72),
+    rgba(255, 255, 255, 1) 75%
   );
 }
 

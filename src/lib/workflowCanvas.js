@@ -1,16 +1,21 @@
 /**
  * Lawnotation workflow canvas animation, ported from MaastrichtU-BISS/biss-graph
  * (src/showcases/lawnotation/Lawnotation.vue & src/showcases/shared/anim.ts) and
- * adapted for the public landing page with chapter navigation and seamless looping.
+ * styled natively in a light theme matching the Lawnotation landing page.
  */
 
 const FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 const PAPER = "#ffffff";
-const PAPER_INK = "#111827";
-const PAPER_MUTED = "#4b5563";
-const PAPER_LINE = "#d1d5db";
+const INK = "#16324a";
+const MUTED = "#64748b";
+const SUBTLE_TEXT = "#475569";
+const PAPER_LINE = "#cbd5e1";
+const CARD_BORDER = "rgba(22, 50, 74, 0.14)";
+const CARD_SHADOW = "rgba(22, 50, 74, 0.11)";
+const PRIMARY = "#0d5984";
+const EMERALD = "#059669";
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const progress = (t, a, b) => clamp01((t - a) / (b - a));
@@ -107,10 +112,10 @@ export function sceneAtTime(t) {
 }
 
 const TAGS = {
-  party: { label: "Party", color: "#6cb8ff" },
-  obligation: { label: "Obligation", color: "#ffb347" },
-  deadline: { label: "Deadline", color: "#5ee0a0" },
-  penalty: { label: "Penalty", color: "#ff7eb6" },
+  party: { label: "Party", pill: "#2563eb", highlight: "#3b82f6" },
+  obligation: { label: "Obligation", pill: "#d97706", highlight: "#f59e0b" },
+  deadline: { label: "Deadline", pill: "#059669", highlight: "#10b981" },
+  penalty: { label: "Penalty", pill: "#db2777", highlight: "#ec4899" },
 };
 
 const SEGMENTS = [
@@ -130,15 +135,15 @@ const disagree = (i) => SEGMENTS[i].tag !== SECOND[i];
 const AGREEMENT = 0.84;
 
 const DOC_TYPES = [
-  { label: "PDF", color: "#ff6b6b" },
-  { label: "HTML", color: "#ffb347" },
-  { label: "TXT", color: "#9fb6ff" },
+  { label: "PDF", color: "#dc2626" },
+  { label: "HTML", color: "#d97706" },
+  { label: "TXT", color: "#0d5984" },
 ];
 const DOCS = Array.from({ length: 9 }, (_, i) => ({
   type: DOC_TYPES[i % 3],
   annotator: i % 3,
 }));
-const ANNOTATORS = ["#6cb8ff", "#c38bff", "#5ee0a0"];
+const ANNOTATORS = ["#2563eb", "#7c3aed", "#059669"];
 
 const JSON_LINES = [
   "{",
@@ -186,7 +191,7 @@ function drawText(
   x,
   y,
   size,
-  { color = "#fff", weight = 600, align = "center", alpha = 1, font = FONT, maxWidth = Infinity } = {}
+  { color = INK, weight = 600, align = "center", alpha = 1, font = FONT, maxWidth = Infinity } = {}
 ) {
   if (alpha <= 0.003) return;
   ctx.save();
@@ -202,11 +207,11 @@ function drawText(
 
 function drawAmbient(ctx, t, W, H, k) {
   ctx.save();
-  ctx.fillStyle = "#c9d6ff";
+  ctx.fillStyle = PRIMARY;
   for (const d of DUST) {
     const x = ((d.x + t * d.speed) % 1) * W;
     const y = (d.y + Math.sin(t * 0.2 + d.phase) * 0.01) * H;
-    ctx.globalAlpha = 0.1 + 0.09 * Math.sin(t * 0.8 + d.phase);
+    ctx.globalAlpha = 0.06 + 0.05 * Math.sin(t * 0.8 + d.phase);
     ctx.beginPath();
     ctx.arc(x, y, d.r * k * 1.4, 0, Math.PI * 2);
     ctx.fill();
@@ -217,9 +222,18 @@ function drawAmbient(ctx, t, W, H, k) {
 function drawDocCard(ctx, x, y, k, type, scale = 1) {
   const w = 64 * k * scale;
   const h = 84 * k * scale;
+
+  ctx.save();
+  ctx.shadowColor = CARD_SHADOW;
+  ctx.shadowBlur = 12 * k * scale;
+  ctx.shadowOffsetY = 4 * k * scale;
   ctx.fillStyle = PAPER;
   roundRectPath(ctx, x - w / 2, y - h / 2, w, h, 5 * k * scale);
   ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = CARD_BORDER;
+  ctx.lineWidth = Math.max(1, 1.2 * k * scale);
+  ctx.stroke();
 
   ctx.fillStyle = PAPER_LINE;
   for (let i = 0; i < 5; i++) {
@@ -235,24 +249,29 @@ function drawDocCard(ctx, x, y, k, type, scale = 1) {
   roundRectPath(ctx, x - w * 0.4, y - h * 0.44, w * 0.56, h * 0.17, 3 * k * scale);
   ctx.fill();
 
-  ctx.fillStyle = PAPER_INK;
+  ctx.fillStyle = "#ffffff";
   ctx.font = `700 ${11 * k * scale}px ${FONT}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(type.label, x - w * 0.12, y - h * 0.355);
+  ctx.restore();
 }
 
 function drawPerson(ctx, x, y, r, color) {
+  ctx.save();
+  ctx.shadowColor = "rgba(22, 50, 74, 0.12)";
+  ctx.shadowBlur = r * 0.35;
+  ctx.shadowOffsetY = r * 0.12;
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
+  ctx.shadowColor = "transparent";
 
-  ctx.save();
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.clip();
-  ctx.fillStyle = "rgba(6,9,20,0.75)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
   ctx.beginPath();
   ctx.arc(x, y - r * 0.18, r * 0.34, 0, Math.PI * 2);
   ctx.fill();
@@ -274,11 +293,11 @@ function drawPointer(ctx, x, y, s) {
   ctx.lineTo(s * 0.43, s * 0.7);
   ctx.lineTo(s * 0.72, s * 0.7);
   ctx.closePath();
-  ctx.fillStyle = "#000";
-  ctx.strokeStyle = "#fff";
+  ctx.fillStyle = INK;
+  ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = s * 0.08;
   ctx.lineJoin = "round";
-  ctx.shadowColor = "rgba(0,0,0,0.3)";
+  ctx.shadowColor = "rgba(22, 50, 74, 0.25)";
   ctx.shadowBlur = s * 0.3;
   ctx.fill();
   ctx.shadowColor = "transparent";
@@ -319,9 +338,16 @@ function drawPage(ctx, cx, cy, pw, k, alpha, tags, shown, mark = () => 0, cursor
 
   ctx.save();
   ctx.globalAlpha *= alpha;
+  ctx.shadowColor = CARD_SHADOW;
+  ctx.shadowBlur = 22 * k;
+  ctx.shadowOffsetY = 8 * k;
   ctx.fillStyle = PAPER;
   roundRectPath(ctx, x0, y0, pw, height, 8 * k);
   ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = CARD_BORDER;
+  ctx.lineWidth = Math.max(1, 1.4 * k);
+  ctx.stroke();
 
   // Highlights, joined seamlessly across word gaps within a labelled span.
   let pointer = null;
@@ -342,8 +368,8 @@ function drawPage(ctx, cx, cy, pw, k, alpha, tags, shown, mark = () => 0, cursor
     const width = w.w + left + (joinsNext ? space : 3 * k);
 
     ctx.save();
-    ctx.globalAlpha *= f * 0.45;
-    ctx.fillStyle = TAGS[tag].color;
+    ctx.globalAlpha *= f * 0.24;
+    ctx.fillStyle = TAGS[tag].highlight;
     ctx.fillRect(x0 + w.x - left, y0 + w.y - fs * 0.62, width * easeOut(f), fs * 1.24);
     ctx.restore();
 
@@ -352,7 +378,7 @@ function drawPage(ctx, cx, cy, pw, k, alpha, tags, shown, mark = () => 0, cursor
     }
   });
 
-  ctx.fillStyle = PAPER_INK;
+  ctx.fillStyle = INK;
   ctx.font = `500 ${fs}px Georgia, "Times New Roman", serif`;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
@@ -374,10 +400,10 @@ function drawPage(ctx, cx, cy, pw, k, alpha, tags, shown, mark = () => 0, cursor
 
     ctx.save();
     ctx.globalAlpha *= f;
-    ctx.fillStyle = TAGS[tag].color;
+    ctx.fillStyle = TAGS[tag].pill;
     roundRectPath(ctx, lx, ly, lw, lh, lh / 2);
     ctx.fill();
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = "#ffffff";
     ctx.textBaseline = "middle";
     ctx.fillText(label, lx + fs * 0.3, ly + lh / 2);
     ctx.restore();
@@ -391,7 +417,7 @@ function drawPage(ctx, cx, cy, pw, k, alpha, tags, shown, mark = () => 0, cursor
     if (m <= 0) return;
     ctx.save();
     ctx.globalAlpha *= m;
-    ctx.strokeStyle = "#ff4d4f";
+    ctx.strokeStyle = "#dc2626";
     ctx.lineWidth = 2.5 * k;
     ctx.setLineDash([6 * k, 4 * k]);
     ctx.strokeRect(x0 + w.x - 4 * k, y0 + w.y - fs * 0.72, w.w + 8 * k, fs * 1.44);
@@ -440,13 +466,14 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
       drawPerson(ctx, p.x, p.y, 44 * k, color);
       drawText(ctx, `Annotator ${a + 1}`, p.x + 68 * k, p.y - 6 * k, 22 * k, {
         align: "left",
+        color: INK,
         alpha: people,
       });
       const count = DOCS.filter((d, i) => d.annotator === a && t > allocated(i) + 0.75).length;
       if (count) {
         drawText(ctx, `${count} document${count === 1 ? "" : "s"}`, p.x + 68 * k, p.y + 22 * k, 17 * k, {
           align: "left",
-          color: "rgba(255,255,255,0.68)",
+          color: MUTED,
           weight: 500,
           alpha: people,
         });
@@ -470,7 +497,7 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
           y: lerp(home.y, target.y, move) - Math.sin(move * Math.PI) * 58 * k,
         };
 
-        ctx.globalAlpha = groupAlpha * 0.35 * (1 - progress(t, allocated(i) + 0.78, allocated(i) + 1.55));
+        ctx.globalAlpha = groupAlpha * 0.45 * (1 - progress(t, allocated(i) + 0.78, allocated(i) + 1.55));
         ctx.strokeStyle = ANNOTATORS[d.annotator];
         ctx.lineWidth = 2 * k;
         ctx.setLineDash([6 * k, 6 * k]);
@@ -535,8 +562,8 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
       const titles = progress(t, T.agree + 0.75, T.agree + 1.35) * (1 - pageOut);
       const { height } = layoutClause(ctx, pw);
       const titleY = cy + split * 14 * k - height / 2 - 28 * k;
-      drawText(ctx, "Annotator 1", cx - W * 0.255, titleY, 22 * k, { alpha: titles });
-      drawText(ctx, "Annotator 2", cx + W * 0.255, titleY, 22 * k, { alpha: titles });
+      drawText(ctx, "Annotator 1", cx - W * 0.255, titleY, 22 * k, { color: INK, alpha: titles });
+      drawText(ctx, "Annotator 2", cx + W * 0.255, titleY, 22 * k, { color: INK, alpha: titles });
 
       // Agreement meter between the two pages
       const meter = progress(t, T.agree + 2.3, T.agree + 2.9) * (1 - pageOut);
@@ -547,21 +574,25 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
         ctx.globalAlpha = meter;
         ctx.lineCap = "round";
         ctx.lineWidth = Math.max(4, 11 * k);
-        ctx.strokeStyle = "rgba(255,255,255,0.16)";
+        ctx.strokeStyle = "rgba(22, 50, 74, 0.12)";
         ctx.beginPath();
         ctx.arc(cx, my, r, Math.PI, 0);
         ctx.stroke();
 
-        ctx.strokeStyle = "#5ee0a0";
+        ctx.strokeStyle = EMERALD;
         ctx.beginPath();
         ctx.arc(cx, my, r, Math.PI, Math.PI + Math.PI * value);
         ctx.stroke();
         ctx.lineCap = "butt";
 
-        drawText(ctx, value.toFixed(2), cx, my - r * 0.3, r * 0.5, { weight: 700, alpha: meter });
+        drawText(ctx, value.toFixed(2), cx, my - r * 0.3, r * 0.5, {
+          color: INK,
+          weight: 700,
+          alpha: meter,
+        });
         drawText(ctx, "agreement", cx, my + r * 0.32, Math.min(18 * k, r * 0.25), {
           weight: 500,
-          color: "rgba(255,255,255,0.72)",
+          color: SUBTLE_TEXT,
           alpha: meter,
         });
       }
@@ -586,11 +617,15 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
     ctx.globalAlpha = pub;
     ctx.translate(cardX, cardY);
     ctx.scale(scale, scale);
-    ctx.fillStyle = "#101c34";
-    ctx.strokeStyle = "rgba(255,255,255,0.18)";
-    ctx.lineWidth = 1.5 * k;
+    ctx.shadowColor = CARD_SHADOW;
+    ctx.shadowBlur = 18 * k;
+    ctx.shadowOffsetY = 6 * k;
+    ctx.fillStyle = "#f8fafc";
+    ctx.strokeStyle = CARD_BORDER;
+    ctx.lineWidth = Math.max(1, 1.5 * k);
     roundRectPath(ctx, 0, 0, cardW, cardH, 10 * k);
     ctx.fill();
+    ctx.shadowColor = "transparent";
     ctx.stroke();
 
     const typed = progress(t, T.publish + 0.35, T.publish + 2.5) * JSON_LINES.join("").length;
@@ -604,9 +639,9 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
       const colon = line.indexOf(":");
       const key = colon < 0 ? visible : visible.slice(0, colon + 1);
       const value = colon < 0 ? "" : visible.slice(colon + 1);
-      ctx.fillStyle = colon < 0 ? "#e6e9f5" : "#9fb6ff";
+      ctx.fillStyle = colon < 0 ? SUBTLE_TEXT : PRIMARY;
       ctx.fillText(key, 24 * k, 20 * k + i * lineH);
-      ctx.fillStyle = "#5ee0a0";
+      ctx.fillStyle = EMERALD;
       ctx.fillText(value, 24 * k + ctx.measureText(line.slice(0, colon + 1)).width, 20 * k + i * lineH);
     });
     ctx.restore();
@@ -620,11 +655,17 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
       const bw = 190 * k * press;
       const bh = 56 * k * press;
       const by = cy + cardH / 2 + 28 * k;
+      ctx.save();
       ctx.globalAlpha = button * pub;
-      ctx.fillStyle = PAPER;
+      ctx.shadowColor = "rgba(13, 89, 132, 0.25)";
+      ctx.shadowBlur = 14 * k;
+      ctx.shadowOffsetY = 4 * k;
+      ctx.fillStyle = PRIMARY;
       roundRectPath(ctx, cx - bw / 2, by - bh / 2, bw, bh, bh / 2);
       ctx.fill();
-      drawText(ctx, "Publish", cx, by, 22 * k * press, { color: PAPER_INK, alpha: button * pub });
+      ctx.shadowColor = "transparent";
+      drawText(ctx, "Publish", cx, by, 22 * k * press, { color: "#ffffff", alpha: button * pub });
+      ctx.restore();
     }
 
     // Published datasets grid
@@ -639,27 +680,39 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
       const x = cx + (col - 1) * (w + 24 * k) - w / 2;
       const y = gridTop + row * (h + 22 * k) + (1 - f) * 28 * k;
 
+      ctx.save();
       ctx.globalAlpha = pub * f;
-      ctx.fillStyle = i === 0 ? PAPER : "rgba(255,255,255,0.1)";
+      ctx.shadowColor = CARD_SHADOW;
+      ctx.shadowBlur = 14 * k;
+      ctx.shadowOffsetY = 4 * k;
+      ctx.fillStyle = i === 0 ? PRIMARY : PAPER;
       roundRectPath(ctx, x, y, w, h, 8 * k);
       ctx.fill();
+      ctx.shadowColor = "transparent";
+      if (i !== 0) {
+        ctx.strokeStyle = CARD_BORDER;
+        ctx.lineWidth = Math.max(1, 1.2 * k);
+        ctx.stroke();
+      }
+      ctx.restore();
+
       drawText(ctx, name, x + 22 * k, y + 34 * k, 21 * k, {
         align: "left",
-        color: i === 0 ? PAPER_INK : "#fff",
+        color: i === 0 ? "#ffffff" : INK,
         alpha: pub * f,
         maxWidth: w - 44 * k,
       });
       drawText(ctx, i === 0 ? "Published just now" : `${120 + i * 37} annotations`, x + 22 * k, y + 62 * k, 16 * k, {
         align: "left",
         weight: 500,
-        color: i === 0 ? PAPER_MUTED : "rgba(255,255,255,0.62)",
+        color: i === 0 ? "rgba(255,255,255,0.82)" : MUTED,
         alpha: pub * f,
       });
     });
 
     drawText(ctx, "Published annotation tasks, open for anyone to discover", cx, gridTop - 34 * k, 22 * k, {
       maxWidth: W * 0.82,
-      color: "rgba(255,255,255,0.82)",
+      color: SUBTLE_TEXT,
       weight: 500,
       alpha: window01(t, T.publish + 4.0, T.end - 0.1, 0.4) * pub,
     });
