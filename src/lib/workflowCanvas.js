@@ -413,8 +413,8 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
   ctx.globalAlpha = 1;
 
   // Since captions live in the control bar below the stage, the artwork can use
-  // the full framed canvas cleanly across mobile, tablet, and desktop widths.
-  const k = Math.min(H / 920, W / 1680);
+  // the full framed canvas cleanly across compact hero and full-width viewports.
+  const k = Math.min(H / 860, W / 1540);
   const safe = { top: H * 0.08, bottom: H * 0.92 };
   const span = safe.bottom - safe.top;
   const cx = W / 2;
@@ -494,8 +494,8 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
 
   if (pageIn > 0 && pageOut < 1) {
     const ratio = layoutClause(ctx, 1000).height / 1000;
-    const single = Math.min(W * 0.58, (span * 0.88) / ratio);
-    const pair = Math.min(W * 0.34, (span * 0.76) / ratio);
+    const single = Math.min(W * 0.62, (span * 0.88) / ratio);
+    const pair = Math.min(W * 0.365, (span * 0.78) / ratio);
     const pw = lerp(single, pair, split);
     const shownA = (seg, word) =>
       progress(t, segStart(seg) + word * 0.09, segStart(seg) + word * 0.09 + 0.25);
@@ -506,7 +506,7 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
 
     drawPage(
       ctx,
-      lerp(cx, cx - W * 0.23, split),
+      lerp(cx, cx - W * 0.255, split),
       cy + split * 14 * k,
       pw,
       k,
@@ -522,7 +522,7 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
         progress(t, T.agree + 0.75 + seg * 0.12 + word * 0.03, T.agree + 1.15 + seg * 0.12 + word * 0.03);
       drawPage(
         ctx,
-        lerp(cx + W * 0.3, cx + W * 0.23, split),
+        lerp(cx + W * 0.32, cx + W * 0.255, split),
         cy + split * 14 * k,
         pw,
         k,
@@ -535,14 +535,14 @@ export function drawWorkflowFrame(ctx, rawT, W, H) {
       const titles = progress(t, T.agree + 0.75, T.agree + 1.35) * (1 - pageOut);
       const { height } = layoutClause(ctx, pw);
       const titleY = cy + split * 14 * k - height / 2 - 28 * k;
-      drawText(ctx, "Annotator 1", cx - W * 0.23, titleY, 22 * k, { alpha: titles });
-      drawText(ctx, "Annotator 2", cx + W * 0.23, titleY, 22 * k, { alpha: titles });
+      drawText(ctx, "Annotator 1", cx - W * 0.255, titleY, 22 * k, { alpha: titles });
+      drawText(ctx, "Annotator 2", cx + W * 0.255, titleY, 22 * k, { alpha: titles });
 
       // Agreement meter between the two pages
       const meter = progress(t, T.agree + 2.3, T.agree + 2.9) * (1 - pageOut);
       if (meter > 0) {
         const value = AGREEMENT * ease(progress(t, T.agree + 2.5, T.agree + 4.1));
-        const r = Math.min(72 * k, (W * 0.46 - pw) * 0.34);
+        const r = Math.min(68 * k, (W * 0.51 - pw) * 0.38);
         const my = cy + 20 * k;
         ctx.globalAlpha = meter;
         ctx.lineCap = "round";

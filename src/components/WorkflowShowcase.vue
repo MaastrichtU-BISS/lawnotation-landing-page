@@ -9,11 +9,15 @@
       <canvas ref="canvasRef" class="block h-full w-full" aria-hidden="true"></canvas>
     </div>
 
-    <div class="border-t border-white/10 bg-[#0E1B31] px-4 py-3.5 sm:px-6 sm:py-4">
-      <div class="flex items-center gap-3 sm:gap-4">
+    <div
+      class="border-t border-white/10 bg-[#0E1B31]"
+      :class="compact ? 'px-3.5 py-3 sm:px-4 sm:py-3.5' : 'px-4 py-3.5 sm:px-6 sm:py-4'"
+    >
+      <div class="flex items-center gap-3">
         <button
           type="button"
-          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:border-white/30 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1B31]"
+          class="inline-flex shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:border-white/30 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1B31]"
+          :class="compact ? 'h-8 w-8' : 'h-9 w-9'"
           :aria-label="isPlaying ? 'Pause workflow animation' : 'Play workflow animation'"
           :aria-pressed="isPlaying"
           @click="togglePlay"
@@ -44,11 +48,12 @@
           </svg>
         </button>
 
-        <div class="min-w-0 flex-1">
+        <div class="flex min-w-0 flex-1 items-center" :class="compact ? 'min-h-[2.4rem]' : 'min-h-[2.75rem] sm:min-h-[1.75rem]'">
           <Transition name="showcase-caption" mode="out-in">
             <p
               :key="activeScene.id"
-              class="text-sm font-medium leading-snug text-slate-100 sm:text-[15px]"
+              class="font-medium leading-snug text-slate-100"
+              :class="compact ? 'text-xs sm:text-[13px]' : 'text-sm sm:text-[15px]'"
               data-testid="showcase-caption"
             >
               {{ activeScene.caption }}
@@ -64,7 +69,12 @@
         </span>
       </div>
 
-      <div class="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2.5" role="group" aria-label="Workflow steps">
+      <div
+        class="grid grid-cols-5 gap-1.5 sm:gap-2"
+        :class="compact ? 'mt-2.5' : 'mt-3 sm:gap-2.5'"
+        role="group"
+        aria-label="Workflow steps"
+      >
         <button
           v-for="(scene, index) in scenes"
           :key="scene.id"
@@ -101,6 +111,13 @@ import {
   drawWorkflowFrame,
   sceneAtTime,
 } from "../lib/workflowCanvas";
+
+const props = defineProps({
+  compact: {
+    type: Boolean,
+    default: false,
+  },
+});
 
 const scenes = WORKFLOW_SCENES;
 const rootRef = ref(null);

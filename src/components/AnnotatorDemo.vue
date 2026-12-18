@@ -1,5 +1,5 @@
 <template>
-  <div class="card overflow-hidden" v-reveal>
+  <div class="card overflow-hidden">
     <div class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200/80 bg-gradient-to-r from-secondary-light/70 via-white to-beige/70 px-6 py-6 sm:px-10">
       <div>
         <p class="eyebrow">Live demo · legal-annotation-kit</p>

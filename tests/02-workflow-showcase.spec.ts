@@ -53,16 +53,36 @@ test.describe("Workflow showcase animation", () => {
     await expect(playToggle).toBeVisible();
   });
 
-  test("stays visible without horizontal overflow on mobile", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test("sits beside the hero title on desktop and below How it works on narrower viewports", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
 
-    const region = page.getByRole("region", { name: "Lawnotation workflow animation" });
-    await expect(region).toBeVisible();
+    const heroRegion = page.locator("#home").getByRole("region", { name: "Lawnotation workflow animation" });
+    const howRegion = page.locator("#how-it-works").getByRole("region", { name: "Lawnotation workflow animation" });
+    await expect(heroRegion).toBeVisible();
+    await expect(howRegion).toBeHidden();
 
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-    );
-    expect(overflow).toBeLessThanOrEqual(1);
+    const h1Box = await page.locator("#home h1").boundingBox();
+    const heroBox = await heroRegion.boundingBox();
+    expect(h1Box).not.toBeNull();
+    expect(heroBox).not.toBeNull();
+    expect(heroBox!.x).toBeGreaterThan(h1Box!.x + h1Box!.width / 2);
+
+    for (const width of [390, 768]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(heroRegion).toBeHidden();
+      await expect(howRegion).toBeVisible();
+
+      const stepsListBox = await page.locator("#how-it-works ol").boundingBox();
+      const fallbackBox = await howRegion.boundingBox();
+      expect(stepsListBox).not.toBeNull();
+      expect(fallbackBox).not.toBeNull();
+      expect(fallbackBox!.y).toBeGreaterThanOrEqual(stepsListBox!.y + stepsListBox!.height - 1);
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow).toBeLessThanOrEqual(1);
+    }
   });
 });
